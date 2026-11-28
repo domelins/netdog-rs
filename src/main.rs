@@ -93,24 +93,26 @@ fn main() {
     let effective_minimized = start_minimized || cfg.start_minimized;
     let storage = storage::Storage::open(&config::db_path()).expect("open sqlite storage");
 
-    gpui_kit::application().run(move |cx: &mut App| {
-        gpui_kit::init(cx);
-        let bounds = Bounds::centered(None, size(px(1020.), px(720.)), cx);
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            window_min_size: Some(size(px(860.), px(580.))),
-            titlebar: Some(TitlebarOptions {
-                title: Some("NetDog - 网络丢包与网速监控".into()),
+    gpui_kit::application()
+        .with_assets(gpui_kit::assets::Assets)
+        .run(move |cx: &mut App| {
+            gpui_kit::init(cx);
+            let bounds = Bounds::centered(None, size(px(1140.), px(740.)), cx);
+            let options = WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                window_min_size: Some(size(px(920.), px(600.))),
+                titlebar: Some(TitlebarOptions {
+                    title: Some("NetDog - 网络丢包与网速监控".into()),
+                    ..Default::default()
+                }),
+                show: !effective_minimized,
                 ..Default::default()
-            }),
-            show: !effective_minimized,
-            ..Default::default()
-        };
+            };
 
-        let _ = gpui_kit::open_window(options, cx, move |window, cx| {
-            cx.new(|cx| ui::NetDogView::new(cfg, storage, effective_minimized, window, cx))
+            let _ = gpui_kit::open_window(options, cx, move |window, cx| {
+                cx.new(|cx| ui::NetDogView::new(cfg, storage, effective_minimized, window, cx))
+            });
         });
-    });
 
     release_single_instance();
 }
